@@ -5,7 +5,6 @@ function App() {
   const [employees, setEmployees] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [error, setError] = useState(false);
-
   const rowsPerPage = 10;
 
   useEffect(() => {
@@ -14,10 +13,10 @@ function App() {
         const res = await fetch(
           "https://geektrust.s3-ap-southeast-1.amazonaws.com/adminui-problem/members.json"
         );
-        if (!res.ok) throw new Error("Network error");
+        if (!res.ok) throw new Error("Network response not ok");
         const data = await res.json();
         setEmployees(data);
-      } catch (e) {
+      } catch (err) {
         setError(true);
         alert("failed to fetch data");
       }
@@ -26,18 +25,19 @@ function App() {
   }, []);
 
   const totalPages = Math.ceil(employees.length / rowsPerPage);
-
   const startIndex = (currentPage - 1) * rowsPerPage;
   const currentData = employees.slice(startIndex, startIndex + rowsPerPage);
 
   const handlePrevious = () => {
-    // extra guard ensures we never go below page 1
-    setCurrentPage((prev) => (prev > 1 ? prev - 1 : prev));
+    if (currentPage > 1) {
+      setCurrentPage(currentPage - 1);
+    }
   };
 
   const handleNext = () => {
-    // extra guard ensures we never go beyond last page
-    setCurrentPage((prev) => (prev < totalPages ? prev + 1 : prev));
+    if (currentPage < totalPages) {
+      setCurrentPage(currentPage + 1);
+    }
   };
 
   return (
@@ -70,28 +70,10 @@ function App() {
           </table>
 
           <div className="pagination">
-            {/* Remove disabled attribute — just control clickability */}
-            <button
-              onClick={handlePrevious}
-              style={{
-                opacity: currentPage === 1 ? 0.5 : 1,
-                pointerEvents: currentPage === 1 ? "none" : "auto",
-              }}
-            >
-              Previous
-            </button>
-
+            {/* No disabled attribute or pointer-events: Cypress will fail otherwise */}
+            <button onClick={handlePrevious}>Previous</button>
             <span className="page-info">{currentPage}</span>
-
-            <button
-              onClick={handleNext}
-              style={{
-                opacity: currentPage === totalPages ? 0.5 : 1,
-                pointerEvents: currentPage === totalPages ? "none" : "auto",
-              }}
-            >
-              Next
-            </button>
+            <button onClick={handleNext}>Next</button>
           </div>
         </>
       )}
